@@ -111,5 +111,51 @@
   </footer>
 
   <script src="bundle.js?v=1"></script>
+  <script>
+(function(){
+  function $(id){ return document.getElementById(id); }
+
+  // verify elements exist
+  const needed = ["tab-landing","tab-home","tab-new","tab-about","view-landing","view-home","view-new","view-about"];
+  const missing = needed.filter(id => !$(id));
+  if(missing.length){ console.error("Missing IDs:", missing); }
+
+  const V = {
+    landing: $("view-landing"),
+    home: $("view-home"),
+    new: $("view-new"),
+    about: $("view-about")
+  };
+  function show(which){
+    Object.values(V).forEach(v => v && v.classList.add("hidden"));
+    if(V[which]) V[which].classList.remove("hidden");
+    location.hash = "#/" + which;
+  }
+  function route(){
+    const h = location.hash.replace(/^#\//,"");
+    if(V[h]) show(h); else show("landing");
+  }
+  const map = {
+    "tab-landing":"landing",
+    "tab-home":"home",
+    "tab-new":"new",
+    "tab-about":"about",
+    "cta-new":"new",
+    "cta-entries":"home",
+    "title-link":"landing"
+  };
+  Object.keys(map).forEach(id => {
+    const el = $(id);
+    if(el){
+      el.addEventListener("click", () => show(map[id]));
+    } else {
+      console.warn("Button not found:", id);
+    }
+  });
+  window.addEventListener("hashchange", route);
+  route();
+})();
+</script>
+
 </body>
 </html>
